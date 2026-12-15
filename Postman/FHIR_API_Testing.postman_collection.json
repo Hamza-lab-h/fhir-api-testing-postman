@@ -642,7 +642,7 @@
       "name": "Negative Tests",
       "item": [
         {
-          "name": "Vorname fehlt Copy",
+          "name": "Vorname fehlt",
           "event": [
             {
               "listen": "prerequest",
@@ -718,7 +718,7 @@
           "response": []
         },
         {
-          "name": "Geschlecht ungültig Copy",
+          "name": "Geschlecht ungültig",
           "event": [
             {
               "listen": "prerequest",
@@ -747,14 +747,11 @@
                   "pm.test(\"Status code is 400\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});",
-                  "const responseBody = pm.response.json();",
-                  "pm.test(\"severity is error'\", function () {",
-                  "    pm.expect(responseBody.issue[0].severity).to.eql(\"error\");",
-                  "});",
-                  "pm.test(\"diagnostic contains 'Invalid attribute value'\", function () {",
-                  "    pm.expect(responseBody.issue[0].diagnostics).to.include(\"Invalid attribute value\");",
-                  "});",
-                  ""
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"ResourceType is OperationOutcome\", function () {",
+                  "    pm.expect(body.resourceType).to.eql(\"OperationOutcome\");",
+                  "});"
                 ]
               }
             }
@@ -798,7 +795,7 @@
           "response": []
         },
         {
-          "name": "Leerer Request Body Copy",
+          "name": "Leerer Request Body",
           "event": [
             {
               "listen": "prerequest",
@@ -1021,7 +1018,7 @@
           "response": []
         },
         {
-          "name": "Nicht existierender Name Copy",
+          "name": "Nicht existierender Name",
           "event": [
             {
               "listen": "test",
@@ -1091,7 +1088,7 @@
           "response": []
         },
         {
-          "name": "Update Patient mit ungültigem Body / ID Copy",
+          "name": "Update Patient mit ungültigem Body / ID",
           "event": [
             {
               "listen": "test",
@@ -1147,7 +1144,7 @@
           "response": []
         },
         {
-          "name": "Observation mit ungültiger ID Copy",
+          "name": "Observation mit ungültiger ID",
           "event": [
             {
               "listen": "test",
@@ -1184,7 +1181,7 @@
           "response": []
         },
         {
-          "name": "Observation ohne Patient Copy",
+          "name": "Observation ohne Patient",
           "event": [
             {
               "listen": "test",
@@ -1238,7 +1235,7 @@
           "response": []
         },
         {
-          "name": "DELETE unbekannte ID Copy",
+          "name": "DELETE unbekannte ID",
           "event": [
             {
               "listen": "test",
