@@ -1,0 +1,1285 @@
+{
+  "info": {
+    "_postman_id": "d31a0be1-b1f8-41b8-a272-372be6bc02c3",
+    "name": "FHIR API Testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60065192",
+    "_collection_link": "https://go.postman.co/collection/60065192-d31a0be1-b1f8-41b8-a272-372be6bc02c3?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Happy Path",
+      "item": [
+        {
+          "name": "Patient anlegen",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now();",
+                  "",
+                  "pm.environment.set(",
+                  "    \"runId\",",
+                  "    runId",
+                  ");",
+                  "",
+                  "pm.environment.set(",
+                  "    \"randomFamilyName\",",
+                  "    \"QA_\" + runId",
+                  ");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 oder 201\", () => {",
+                  "    pm.expect(pm.response.code)",
+                  "      .to.be.oneOf([200,201]);",
+                  "});",
+                  "const Data = pm.response.json();",
+                  "pm.test(\"ResourceType\", () => {",
+                  "pm.expect(Data.resourceType).to.eql(\"Patient\");",
+                  "",
+                  "})",
+                  "pm.test(\"Patient ID vorhanden\", () => {",
+                  "    pm.expect(Data.id).to.exist;",
+                  "})",
+                  "pm.test(\"Geschlecht korrekt \", function () {",
+                  "    pm.expect(Data.gender).to.eql(\"male\");  ",
+                  "",
+                  "});",
+                  "pm.test(\"Geburtsdatum korrekt\", function () {",
+                  "    pm.expect(Data.birthDate).to.eql(\"1990-01-01\");",
+                  "});",
+                  "pm.environment.set(\"patientId\", Data.id);",
+                  "console.log(",
+                  "    \"Patient ID:\",",
+                  "    Data.id",
+                  ");"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {
+              "accept": true
+            }
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"resourceType\": \"Patient\",\r\n  \"name\": [\r\n    {\r\n      \"family\": \"{{randomFamilyName}}\",\r\n      \"given\": [\"Hamza\"]\r\n    }\r\n  ],\r\n  \"gender\": \"male\",\r\n  \"birthDate\": \"1990-01-01\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Patient",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patient lesen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log(",
+                  "    \"patientId =\",pm.environment.get(\"patientId\")",
+                  ");",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const Data = pm.response.json();",
+                  "",
+                  "pm.test(\"Patient ID stimmt\", () => {",
+                  "    // The actual ID in the response is \"1134038\". ",
+                  "    // Assuming the variable name in the environment is \"patientId\" as used in the URL.",
+                  "    pm.expect(Data.id).to.eql(pm.environment.get(\"patientId\") || pm.collectionVariables.get(\"patientId\"));",
+                  "});",
+                  "pm.test(\"Patient besitzt Name\", () => {",
+                  "    pm.expect(Data.name).to.exist;",
+                  "});",
+                  "",
+                  "pm.test(\"Patient besitzt Geschlecht\", () => {",
+                  "    pm.expect(Data.gender).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/Patient/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient",
+                "{{patientId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patient Data ändern",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log(\"Setup\",pm.response.code)",
+                  "console.log(pm.response.text)",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const Data = pm.response.json();",
+                  "pm.test(\"VersionID should be chnaged after the update \", function () {",
+                  "    pm.expect(Data.versionID).to.not.equal(\"1\");",
+                  "});",
+                  "pm.test(\"Family name should be updated\", function () {",
+                  "    pm.expect(Data.name[0].family).to.equal(pm.environment.get(\"randomFamilyName\"));",
+                  "});",
+                  "pm.test(\"Given name should be updated\", function () {",
+                  "    pm.expect(Data.name[0].given[0]).to.equal(\"HamzaUpdated\");",
+                  "});",
+                  "pm.test(\"ID should be the same\", function () {",
+                  "    // Corrected the environment variable name from 'PatienId' to 'PatientId'",
+                  "    pm.expect(Data.id).to.equal(pm.environment.get(\"patientId\"))",
+                  "}); "
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"id\": \"{{patientId}}\",\n  \"name\": [\n    {\n      \"family\": \"{{randomFamilyName}}\",\n      \"given\": [\"HamzaUpdated\"]\n    }\n  ],\n  \"gender\": \"male\",\n  \"birthDate\": \"1990-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Patient/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient",
+                "{{patientId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patient nach dem Update prüfen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test(\"Status Code ist 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"ResourceType ist Patient\", () => {",
+                  "    pm.expect(json.resourceType)",
+                  "      .to.eql(\"Patient\");",
+                  "});",
+                  "",
+                  "pm.test(\"Patient ID stimmt\", () => {",
+                  "    pm.expect(json.id)",
+                  "      .to.eql(pm.environment.get(\"patientId\"));",
+                  "});",
+                  "",
+                  "pm.test(\"Vorname wurde gespeichert\", () => {",
+                  "    pm.expect(",
+                  "        json.name[0].given[0]",
+                  "    ).to.eql(\"HamzaUpdated\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Patient/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient",
+                "{{patientId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH Vorname ändern",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Vorname wurde geändert\", () => {",
+                  "    pm.expect(",
+                  "        pm.response.json().name[0].given[0]",
+                  "    ).to.eql(\"HamzaPatched\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json-patch+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"op\": \"replace\",\n    \"path\": \"/name/0/given/0\",\n    \"value\": \"HamzaPatched\"\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Patient/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient",
+                "{{patientId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Observation erstellen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log(pm.environment.get(\"patientId\"));",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Temperatur stimmt\", () => {",
+                  "    pm.expect(",
+                  "        json.valueQuantity.value",
+                  "    ).to.eql(37.2);",
+                  "});",
+                  "",
+                  "pm.test(\"Einheit stimmt\", () => {",
+                  "    pm.expect(",
+                  "        json.valueQuantity.unit",
+                  "    ).to.eql(\"C\");",
+                  "});",
+                  "",
+                  "pm.environment.set(\"ObservationId\",json.id)",
+                  "console.log(",
+                  "    \"Observation ID:\",",
+                  "    json.id",
+                  ");",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"resourceType\": \"Observation\",\r\n  \"status\": \"final\",\r\n  \"effectiveDateTime\": \"{{$isoTimestamp}}\",\r\n  \"subject\": {\r\n    \"reference\": \"Patient/{{patientId}}\"\r\n  },\r\n  \"code\": {\r\n    \"text\": \"Body Temperature\"\r\n  },\r\n  \"valueQuantity\": {\r\n    \"value\": 37.2,\r\n    \"unit\": \"C\"\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Observation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Observation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Observation mit bekannter ID lesen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test(\"Status Code ist 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"ResourceType ist Observation\", () => {",
+                  "    pm.expect(json.resourceType)",
+                  "      .to.eql(\"Observation\");",
+                  "});",
+                  "",
+                  "pm.test(\"Observation ID stimmt\", () => {",
+                  "    pm.expect(json.id)",
+                  "      .to.eql(",
+                  "        pm.environment.get(\"ObservationId\")",
+                  "      );",
+                  "});",
+                  "",
+                  "pm.test(\"Status ist final\", () => {",
+                  "    pm.expect(json.status)",
+                  "      .to.eql(\"final\");",
+                  "});",
+                  "",
+                  "pm.test(\"Temperatur vorhanden\", () => {",
+                  "    pm.expect(",
+                  "        json.valueQuantity.value",
+                  "    ).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Observation/{{ObservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Observation",
+                "{{ObservationId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patient Referenz prüfen Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log(\"Status\",pm.response.code)",
+                  "console.log(pm.response.text());",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const responseJson = pm.response.json();",
+                  "",
+                  "pm.test(\"Patient referenz is correct\", function () {",
+                  "    const expectedPatientId = pm.environment.get(\"patientId\");",
+                  "    pm.expect(responseJson.subject.reference).to.equal(\"Patient/\" + expectedPatientId);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Observation/{{ObservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Observation",
+                "{{ObservationId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Observation DELETE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response should contain 'Delete succeeded.'\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.issue[0].details.coding[0].display).to.include(\"Delete succeeded\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/Observation/{{ObservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Observation",
+                "{{ObservationId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const Data = pm.response.json();",
+                  "pm.test(\"OperationOutcome should be successful\", function () {",
+                  "    pm.expect(Data.issue[0].details.coding[0].code).to.eql(\"SUCCESSFUL_DELETE\");",
+                  "});",
+                  "",
+                  "pm.test(\"diagnostic should contain successful delete message\", function () {",
+                  "    pm.expect(Data.issue[0].diagnostics).to.include(\"Successfully deleted\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Patient/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient",
+                "{{patientId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gelöschter Patient lesen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 410\", function () {",
+                  "    pm.response.to.have.status(410);",
+                  "});",
+                  "",
+                  "const Data = pm.response.json();",
+                  "pm.test(\"Check the diagnostic feld\", function () {",
+                  "    pm.expect(Data.issue[0].diagnostics).to.include(\"Resource was deleted\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Patient/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient",
+                "{{patientId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative Tests",
+      "item": [
+        {
+          "name": "Vorname fehlt Copy",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now();",
+                  "",
+                  "pm.environment.set(",
+                  "    \"runId\",",
+                  "    runId",
+                  ");",
+                  "",
+                  "pm.environment.set(",
+                  "    \"randomFamilyName\",",
+                  "    \"QA_\" + runId",
+                  ");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "console.log(pm.response.code )",
+                  "pm.test(\"Antwort erhalten\", function () {",
+                  "    pm.expect(pm.response.code).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {
+              "accept": true
+            }
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"resourceType\": \"Patient\",\r\n  \"name\": [\r\n    {\r\n      \"family\": \"{{randomFamilyName}}\",\r\n    \r\n    }\r\n  ],\r\n  \"gender\": \"male\",\r\n  \"birthDate\": \"1990-01-01\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Patient",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Geschlecht ungültig Copy",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now();",
+                  "",
+                  "pm.environment.set(",
+                  "    \"runId\",",
+                  "    runId",
+                  ");",
+                  "",
+                  "pm.environment.set(",
+                  "    \"randomFamilyName\",",
+                  "    \"QA_\" + runId",
+                  ");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "const responseBody = pm.response.json();",
+                  "pm.test(\"severity is error'\", function () {",
+                  "    pm.expect(responseBody.issue[0].severity).to.eql(\"error\");",
+                  "});",
+                  "pm.test(\"diagnostic contains 'Invalid attribute value'\", function () {",
+                  "    pm.expect(responseBody.issue[0].diagnostics).to.include(\"Invalid attribute value\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {
+              "accept": true
+            }
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"resourceType\": \"Patient\",\r\n  \"name\": [\r\n    {\r\n      \"family\": \"{{randomFamilyName}}\",\r\n      \"given\": [\"Hamza\"]\r\n    }\r\n  ],\r\n  \"gender\": \"abc\",\r\n  \"birthDate\": \"1990-01-01\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Patient",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Leerer Request Body Copy",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now();",
+                  "",
+                  "pm.environment.set(",
+                  "    \"runId\",",
+                  "    runId",
+                  ");",
+                  "",
+                  "pm.environment.set(",
+                  "    \"randomFamilyName\",",
+                  "    \"QA_\" + runId",
+                  ");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log(\"Status:\", pm.response.code);",
+                  "console.log(pm.response.text());",
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Response time is less than 200ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {
+              "accept": true
+            }
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Patient",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ungültiges JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Check if the response status code is 400 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"resourceType\": \"Observation\",\r\n  \"status\": \"final\",\r\n  \"effectiveDateTime\": \"{{$isoTimestamp}}\",\r\n  \"subject\": {\r\n    \"reference\": \"Patient/{{patientId}}\"\r\n  },\r\n  \"code\": {\r\n    \"text\": \"Body Temperature\"\r\n  },\r\n  \"valueQuantity\": {\r\n    \"value\": 37.2,\r\n    \"unit\": \"C\"\r\n  }\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Observation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Observation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Falscher Datentyp",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Datentyp prüfen\", () => {",
+                  "    pm.expect(pm.response.code)",
+                  "      .to.be.oneOf([400,422]);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test(\"OperationOutcome vorhanden\", () => {",
+                  "    pm.expect(json.resourceType)",
+                  "      .to.eql(\"OperationOutcome\");",
+                  "});",
+                  "",
+                  "pm.test(\"Issue vorhanden\", () => {",
+                  "    pm.expect(json.issue)",
+                  "      .to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"resourceType\": \"Observation\",\r\n  \"status\": \"final\",\r\n  \"effectiveDateTime\": \"{{$isoTimestamp}}\",\r\n  \"subject\": {\r\n    \"reference\": \"Patient/{{patientId}}\"\r\n  },\r\n  \"code\": {\r\n    \"text\": \"Body Temperature\"\r\n  },\r\n  \"valueQuantity\": {\r\n    \"value\": abc,\r\n    \"unit\": \"C\"\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Observation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Observation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unbekannte ID Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log(\"Status:\", pm.response.code);",
+                  "console.log(pm.response.text());",
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Response time is less than 200ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/Patient/123456",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient",
+                "123456"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nicht existierender Name Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log(\"Status\", pm.response.code)",
+                  "console.log(pm.response.text)",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"ResourceType ist Bundle\", () => {",
+                  "    pm.expect(body.resourceType)",
+                  "      .to.eql(\"Bundle\");",
+                  "});",
+                  "pm.test(\"Total number of patients is 0\", function () {",
+                  "    pm.expect(body.total).to.equal(0);",
+                  "});",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Patient/?family=XYZ_NOT_EXISTING_123456",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "family",
+                  "value": "XYZ_NOT_EXISTING_123456"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Patient mit ungültigem Body / ID Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log(\"Setup\",pm.response.code)",
+                  "console.log(pm.response.text)",
+                  "",
+                  "pm.test(\"Antwort erhalten\", () => {",
+                  "    pm.expect(pm.response.code).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"id\": \"{{patientId}}\",\n  \"name\": [\n    {\n      \"family\": \"Test\",\n      \"given\": [\"InvalidUpdate\"]\n    }\n  ],\n  \"gender\": \"male\",\n  \"birthDate\": \"1990-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Patient/1234567",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient",
+                "1234567"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Observation mit ungültiger ID Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log(pm.response.code);",
+                  "console.log(pm.response.text());",
+                  "",
+                  "pm.test(\"Status prüfen\", () => {",
+                  "    pm.expect(pm.response.code)",
+                  "      .to.be.oneOf([404,410]);",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Observation/999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Observation",
+                "999999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Observation ohne Patient Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const Data = pm.response.json();",
+                  "",
+                  "pm.test(\"Referenz ist nicht vorhanden\", function () {",
+                  "    pm.expect(Data.meta.reference).to.not.exist;",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/fhir+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/fhir+json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"resourceType\": \"Observation\",\r\n  \"status\": \"final\",\r\n  \"effectiveDateTime\": \"{{$isoTimestamp}}\",\r\n  \"subject\": {},\r\n  \"code\": {\r\n    \"text\": \"Body Temperature\"\r\n  },\r\n  \"valueQuantity\": {\r\n    \"value\": 37.2,\r\n    \"unit\": \"C\"\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Observation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Observation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE unbekannte ID Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Check if the code is SUCCESSFUL_DELETE_NOT_FOUND\", function () {",
+                  "    pm.expect(body.issue[0].details.coding[0].code).to.eql(\"SUCCESSFUL_DELETE_NOT_FOUND\");",
+                  "});",
+                  "pm.test(\"Check if the diagnostics contains 'Not deleted'\", function () {",
+                  "    pm.expect(body.issue[0].diagnostics).to.include(\"Not deleted\");",
+                  "});",
+                  "pm.test(\"Check if the display No existing resource is present\", function () {",
+                  "    pm.expect(body.issue[0].details.coding[0].display).to.include(\"No existing resource\");",
+                  "}); "
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Patient/123456789",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Patient",
+                "123456789"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
