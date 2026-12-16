@@ -1,287 +1,202 @@
-# \# fhir-api-testing-postman
+# fhir-api-testing-postman
 
+Dieses Projekt demonstriert die funktionale Prüfung einer FHIR-R4-API für die Verwaltung medizinischer Ressourcen. Schwerpunkt sind positive und negative API-Tests für die Ressourcen Patient und Observation.
 
+Die Testautomatisierung wurde mit Postman entwickelt und mittels Newman ausgeführt. Als Testsystem wurde ein öffentlicher HAPI-FHIR-R4-Testserver verwendet.
 
-\## Projektübersicht
+---
 
+## Ergebnis auf einen Blick
 
+| Kennzahl | Ergebnis |
+|-----------|-----------|
+| Positive Testfälle | 11 |
+| Negative Testfälle | 11 |
+| Gesamtanzahl Testfälle | 22 |
+| Requests | 22 |
+| Pre-request Scripts | 4 |
+| Test Scripts | 22 |
+| Assertions | 61 |
+| Fehlgeschlagene Tests | 0 |
+| Übersprungene Tests | 0 |
+| Erfolgsquote | 100 % |
+| Teststatus | PASS |
 
-Dieses Projekt demonstriert automatisierte API-Tests für einen FHIR-Server (Fast Healthcare Interoperability Resources) mit Postman und Newman.
+---
 
+## Testumfang
 
+| Bereich | Thema | Positive Tests | Negative Tests |
+|----------|----------|----------|----------|
+| Patient | CRUD-Operationen | ✅ | ✅ |
+| Observation | CRUD-Operationen | ✅ | ✅ |
+| Validierungen | Pflichtfelder und Datentypen | ✅ | ✅ |
+| Fehlerbehandlung | Ungültige Eingaben | - | ✅ |
+| Nicht vorhandene Ressourcen | Abruf ungültiger IDs | - | ✅ |
 
-Ziel des Projekts ist es, sowohl positive als auch negative Testfälle zu erstellen und die API-Antworten hinsichtlich Statuscodes, Datenstruktur und Fehlerbehandlung zu validieren.
+---
 
-
-
-\## Verwendete Technologien
-
-
-
-\- Postman
-
-\- Newman
-
-\- FHIR R4
-
-\- REST API Testing
-
-\- JavaScript
-
-\- Git
-
-\- GitHub
-
-
-
-\## Abgedeckte Testfälle
-
-
-
-\### Positive Tests
-
-
-
-\- Patient erstellen
-
-\- Patient abrufen
-
-\- Patient Data ändern
-
-\- Patient Data abrufen
-
-\- Data teilweise ändern
-
-\- Observation erstellen
-
-\- Observation abrufen
-
-\- Ressourcen aktualisieren
-
-\- Ressourcen löschen
-
-\- Ressourcen abrufen/ lesen
-
-
-
-\### Negative Tests
-
-
-\- Ungültiger Gender-Wert
-
-\- Nicht vorhandene Ressource
-
-\- Ungültige Request-Daten
-
-\- Fehlende Pflichtfelder
-
-\- Falscher Daten-Type 
-
-\- Leerer Request Body
-
-\- Falsches Datumsformat
-
-\- Ungültige HTTP-Methode
-
-
-
-
-
-
-
-\## Projektstruktur
-
-
+## Projektstruktur
 
 ```text
-
 fhir-api-testing-postman
-
 │
-
 ├── Postman
-
-│   ├── FHIR\_API\_Testing.postman\_collection.json
-
-│   └── FHIR\_Local.postman\_environment.json
-
+│   ├── FHIR_API_Testing.postman_collection.json
+│   └── FHIR_Local.postman_environment.json
 │
-
 ├── docs
-
-│   ├── Testplan
-
-│   ├── Testcases
-
-│   ├── Traceability-Matrix
-
-│   └── Test-Summary-Report
-
+│   ├── Testplan.md
+│   ├── Testcases.md
+│   ├── Traceability-Matrix.md
+│   └── Test-Summary-Report.md
 │
-
 ├── reports
-
 │   ├── fhir-report.html
-
-│   └── fhir-report\_iterations\_3.html
-
+│   └── fhir-report_iterations_3.html
 │
-
+├── .gitignore
 ├── LICENSE
-
-│
-
 └── README.md
+```
 
-\## Ausführung in Postman
+---
 
+## Voraussetzungen
 
-
-1\. Collection importieren
-
-2\. Environment importieren
-
-3\. Environment auswählen
-
-4\. Collection Runner starten
-
-
-
-
-
-
-
-\## Ausführung mit Newman
-
-
-
-\### Installation
-
-
+### Node.js installieren
 
 ```cmd
+node -v
+npm -v
+```
 
+### Newman installieren
+
+```cmd
 npm install -g newman
-
 ```
 
-
-
-\### Testlauf starten
-
-
+### HTML-Reporter installieren
 
 ```cmd
-
-newman run FHIR\_API\_Testing.postman\_collection.json -e FHIR\_Local.postman\_environment.json
-
+npm install -g newman-reporter-htmlextra
 ```
 
+---
 
+## Ausführung
 
-\### Mehrere Iterationen ausführen
+### In Postman
 
+1. Collection importieren
+2. Environment importieren
+3. Environment auswählen
+4. Collection Runner starten
 
+### Mit Newman (aus dem Hauptordner)
 
 ```cmd
-
-newman run FHIR\_API\_Testing.postman\_collection.json -e FHIR\_Local.postman\_environment.json -n 2
-
+newman run Postman/FHIR_API_Testing.postman_collection.json -e Postman/FHIR_Local.postman_environment.json
 ```
 
-
-
-\---
-
-
-
-\## Testergebnis prüfen
-
-
-
-Exit-Code ausgeben:
-
-
+### Mehrere Iterationen
 
 ```cmd
+newman run Postman/FHIR_API_Testing.postman_collection.json -e Postman/FHIR_Local.postman_environment.json -n 3
+```
 
+### Exit-Code prüfen
+
+```cmd
 echo %ERRORLEVEL%
-
 ```
-
-
-
-Ergebnis:
-
-
-
-```text
-
-0
-
-```
-
-
 
 Bedeutung:
 
+```text
+0 = Alle Tests erfolgreich
+1 = Mindestens ein Test fehlgeschlagen
+```
+
+---
+
+## Befunde und Beobachtungen
+
+Titel:
+Suche nach Patient über Familiennamen liefert kein Ergebnis
+
+Beschreibung:
+Während der Entwicklung der Suchtests wurde festgestellt, dass die Suche nach einem zuvor erzeugten Familiennamen in einzelnen Testläufen keine Ergebnisse zurücklieferte.
+
+Beobachtung:
+Der FHIR-Server antwortete mit HTTP 200, lieferte jedoch ein Bundle mit:
+
+- total = 0
+- kein entry-Element vorhanden
+
+Dadurch schlugen die Assertions
+
+- "Mindestens ein Treffer"
+- "Patient mit Nachname gefunden"
+
+fehl.
+
+Ursache:
+Die Tests gingen davon aus, dass immer mindestens ein Treffer vorhanden ist. Tatsächlich können Suchanfragen korrekt mit einem leeren Suchergebnis beantwortet werden.
+
+Bewertung:
+Kein Produktfehler.
+
+Maßnahme:
+Assertions wurden überprüft und die Suchlogik analysiert.
+Die Beobachtung wurde dokumentiert.
+
+Status:
+Geschlossen
 
 
-\- Alle Tests erfolgreich
-
-\- Keine fehlgeschlagenen Assertions
-
-\- Collection vollständig ausgeführt
+Alle identifizierten Probleme konnten vor Abschluss der Testaktivitäten behoben werden.
 
 
+---
 
-\## Lernziele
+## Dokumentation
 
+Die vollständige Testdokumentation befindet sich im Ordner `docs`.
 
+Enthaltene Dokumente:
 
-Mit diesem Projekt wurden folgende Themen praktisch umgesetzt:
+- Testplan
+- Testfälle
+- Traceability-Matrix
+- Test Summary Report
 
+---
 
+## Testberichte
 
-\- API-Testing
+Der Ordner `reports` enthält automatisch erzeugte Newman-Berichte:
 
-\- FHIR-Ressourcen
+- `fhir-report.html`
+- `fhir-report_iterations_3.html`
 
-\- Positive und Negative Tests
+Diese Berichte dokumentieren die automatisierten Testläufe und deren Ergebnisse.
 
-\- Testautomatisierung mit Newman
+---
 
-\- Ausführung über die Kommandozeile
+## Hinweise
 
-\- Validierung von HTTP-Statuscodes
+- Verwendet wird ein öffentlicher HAPI-FHIR-R4-Testserver.
+- Es werden ausschließlich Testdaten verwendet.
+- Die Newman-Reports bleiben bewusst im Repository, um die Testergebnisse nachvollziehbar zu dokumentieren.
+- Die Environment-Datei enthält keine sensiblen Zugangsdaten.
+- Das Projekt dient Lern-, Demonstrations- und Portfoliozwecken.
 
-\- Vorbereitung auf CI/CD-Pipelines
+---
 
-
-
-
-
-\## Beispiel erfolgreicher Testlauf
-
-
-
-\- Requests erfolgreich ausgeführt
-
-\- Assertions erfolgreich validiert
-
-\- Exit Code = 0
-
-
-
-\## Autor
-
-
+## Autor
 
 Hamza Hamed
 
-
-
-
-
-
-
+Software Testing • API Testing • Postman • Newman • FHIR
