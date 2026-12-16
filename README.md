@@ -46,6 +46,12 @@ Ziel des Projekts ist es, sowohl positive als auch negative Testfälle zu erstel
 
 \- Patient abrufen
 
+\- Patient Data ändern
+
+\- Patient Data abrufen
+
+\- Data teilweise ändern
+
 \- Observation erstellen
 
 \- Observation abrufen
@@ -54,10 +60,11 @@ Ziel des Projekts ist es, sowohl positive als auch negative Testfälle zu erstel
 
 \- Ressourcen löschen
 
+\- Ressourcen abrufen/ lesen
+
 
 
 \### Negative Tests
-
 
 
 \- Ungültiger Gender-Wert
@@ -67,6 +74,8 @@ Ziel des Projekts ist es, sowohl positive als auch negative Testfälle zu erstel
 \- Ungültige Request-Daten
 
 \- Fehlende Pflichtfelder
+
+\- Falscher Datentyp 
 
 
 
