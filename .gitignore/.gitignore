@@ -1,0 +1,23 @@
+# Node.js
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# Umgebungsvariablen
+.env
+.env.*
+
+# Lokale Postman-Dateien
+*.postman_environment.local.json
+
+# Newman temporäre Dateien
+newman/
