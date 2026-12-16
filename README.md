@@ -75,7 +75,13 @@ Ziel des Projekts ist es, sowohl positive als auch negative Testfälle zu erstel
 
 \- Fehlende Pflichtfelder
 
-\- Falscher Datentyp 
+\- Falscher Daten-Type 
+
+\- Leerer Request Body
+
+\- Falsches Datumsformat
+
+\- Ungültige HTTP-Methode
 
 
 
